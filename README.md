@@ -13,7 +13,8 @@ Explain the required Python version, required files, and the exact steps for sta
 
 ## Major Features
 
-List the major user-facing features implemented in the final application.
+The major features in my appointment scheduler include adding appointments, viewing appointments, 
+searching appointments, deleting appointments and exiting the appointment scheduler.
 
 ## Python Concepts Used
 
