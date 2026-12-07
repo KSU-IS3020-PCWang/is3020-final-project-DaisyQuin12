@@ -1,5 +1,20 @@
 import csv
+from datetime import datetime
 def add_appointment(appointments, name, number,date, time, reason):
+    """Add an appointment if the time slot is available."""
+    # Validate the date and time.
+    try:
+        date = datetime.strptime(date, "%Y-%m-%d").strftime("%Y-%m-%d")
+        time = datetime.strptime(time, "%H:%M").strftime("%H:%M")
+    except ValueError:
+        print("Invalid date or time. Please try again.")
+        return None
+
+    # Check if the date and time are already booked.
+    for existing in appointments:
+        if existing["date"] == date and existing["time"] == time:
+            print("This date and time are already booked.")
+            return None
     appointment = {
         "id": max([a["id"] for a in appointments], default=0) + 1,
         "name": name,
@@ -11,10 +26,12 @@ def add_appointment(appointments, name, number,date, time, reason):
     appointments.append(appointment)
     return appointment
 def view_appointments(appointments):
+    """Display appointments in date and time order."""
     if not appointments:
         print("No appointments scheduled.")
         return
-    for appointment in appointments:
+    # Sort appointments by date and time.
+    for appointment in sorted(appointments, key=lambda a: (a["date"], a["time"])):
         print("Appointment:", appointment["id"])
         print("Name:", appointment["name"])
         print("Number:", appointment["number"])
@@ -24,22 +41,7 @@ def view_appointments(appointments):
 
 
 def save_appointments(appointments):
-    def load_appointments():
-        appointments = []
-
-        try:
-            with open("data/appointments.csv", "r") as csvfile:
-                reader = csv.DictReader(csvfile)
-
-                for appointment in reader:
-                    appointment["id"] = int(appointment["id"])
-                    appointments.append(appointment)
-
-        except FileNotFoundError:
-            print("No saved appointments found.")
-
-        return appointments
-
+    """Save appointments to the CSV file."""
     with open("data/appointments.csv", "w", newline="") as csvfile:
         writer = csv.DictWriter(csvfile, fieldnames=["id", "name", "number", "date", "time", "reason"])
         writer.writeheader()
@@ -48,6 +50,7 @@ def save_appointments(appointments):
 
 
 def load_appointments():
+    """Load saved appointments from the CSV file."""
     appointments = []
 
     try:
@@ -64,6 +67,7 @@ def load_appointments():
     return appointments
 
 def search_appointments(appointments):
+    """Search for appointments by customer name."""
     name = input("Enter customer name: ")
     found = False
 
@@ -77,6 +81,7 @@ def search_appointments(appointments):
 
 
 def delete_appointment(appointments):
+    """Delete an appointment using its appointment number."""
     appointment_id = input("Enter appointment number: ")
 
     for appointment in appointments:
@@ -90,6 +95,7 @@ def delete_appointment(appointments):
 
 
 def main():
+    """Display the menu and handle user choices."""
     appointments = load_appointments()
 
     while True:
@@ -100,28 +106,32 @@ def main():
         print("4. Delete appointment")
         print("5. Exit")
 
-        choice = input("Enter your choice: ")
+        try:
+            choice = int(input("Enter your choice: "))
+        except ValueError:
+            print("Invalid choice. Please enter a number.")
+            continue
 
-        if choice == "1":
+        if choice == 1:
             name = input("Enter customer name: ")
             number = input("Enter phone number: ")
             date = input("Enter date (YYYY-MM-DD): ")
             time = input("Enter time (HH:MM): ")
             reason = input("Enter reason for appointment: ")
 
-            add_appointment(appointments, name, number, date, time, reason)
-            save_appointments(appointments)
+            if add_appointment(appointments, name, number, date, time, reason):
+                save_appointments(appointments)
 
-        elif choice == "2":
+        elif choice == 2:
             view_appointments(appointments)
 
-        elif choice == "3":
+        elif choice == 3:
             search_appointments(appointments)
 
-        elif choice == "4":
+        elif choice == 4:
             delete_appointment(appointments)
 
-        elif choice == "5":
+        elif choice == 5:
             print("Goodbye!")
             break
 
